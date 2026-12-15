@@ -12,7 +12,7 @@ use Nebula\Form\Model\Form\AllowedFieldsCollector;
 /**
  * Covers the mass-assignment whitelist that Form\Save uses to filter
  * the request payload (P0-4). Each test pins a specific JSON shape we
- * actually ship in code/Nebula/*\/view/adminhtml/form/.
+ * actually ship in src/*\/view/adminhtml/form/.
  */
 class AllowedFieldsCollectorTest extends TestCase
 {

@@ -233,14 +233,14 @@ The Tailwind scanner is configured in `app.css` to scan all template and code fi
 
 ```css
 @source "../../../**/*.{phtml,xml,js,json}";
-@source "../../../../../../../code/Nebula/**/*.{phtml,php,js,json}";
+@source "../../../../module-*/**/*.{phtml,php,js,json}";
 ```
 
 Any new Tailwind utility class used in a template or PHP file requires a rebuild of `dist/app.css`.
 
 ## Layout XML: `admin-1column.xml`
 
-Located at `design/adminhtml/Nebula/backend/Magento_Theme/page_layout/override/base/admin-1column.xml`.
+Located at `src/theme-adminhtml-nebula/Magento_Theme/page_layout/override/base/admin-1column.xml`.
 
 The two intermediate layout containers `admin.scope.col.wrap` and `main.col` have no `htmlTag` attribute, so they produce no HTML wrapper elements. This keeps the DOM clean inside `.nebula-page-container`. Third-party modules can still reference these containers by name in their layout XML. They simply have no visual output.
 

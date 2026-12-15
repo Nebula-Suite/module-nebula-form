@@ -25,18 +25,18 @@ class SavePipelineFormIdsTest extends TestCase
 {
     public function testEveryPipelineFormIdNamesAnExistingDefinition(): void
     {
-        $root = dirname(__DIR__, 7);
+        $root = dirname(__DIR__, 6);
 
         $ids = [];
         foreach (['form', 'form_eav'] as $kind) {
-            foreach (glob($root . '/code/*/*/view/adminhtml/' . $kind . '/*.json') ?: [] as $file) {
+            foreach (glob($root . '/src/*/view/adminhtml/' . $kind . '/*.json') ?: [] as $file) {
                 $decoded = json_decode((string) file_get_contents($file), true);
                 if (is_array($decoded) && isset($decoded['id']) && is_string($decoded['id'])) {
                     $ids[$decoded['id']] = true;
                 }
             }
         }
-        self::assertNotEmpty($ids, 'No form definitions found under code/*/*/view/adminhtml — wrong root?');
+        self::assertNotEmpty($ids, 'No form definitions found under src/*/view/adminhtml — wrong root?');
 
         $problems = [];
         $literals = 0;
@@ -67,7 +67,7 @@ class SavePipelineFormIdsTest extends TestCase
     private function controllers(string $root): array
     {
         $files = [];
-        foreach (glob($root . '/code/*/*/Controller', GLOB_ONLYDIR) ?: [] as $dir) {
+        foreach (glob($root . '/src/*/Controller', GLOB_ONLYDIR) ?: [] as $dir) {
             $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
             foreach ($iterator as $info) {
                 if ($info->isFile() && $info->getExtension() === 'php') {
