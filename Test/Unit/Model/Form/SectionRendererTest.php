@@ -67,7 +67,7 @@ class SectionRendererTest extends TestCase
             'template' => 'Vendor_Module::snippet/example.phtml',
         ]);
 
-        $viewModel = new class() implements \Magento\Framework\View\Element\Block\ArgumentInterface {
+        $viewModel = new class () implements \Magento\Framework\View\Element\Block\ArgumentInterface {
             public function label(): string
             {
                 return 'vm-label';
@@ -156,5 +156,4 @@ class SectionRendererTest extends TestCase
         // keep working, which is the whole reason this is additive.
         $this->assertSame(['theme_id' => 3, 'theme_title' => 'Luma'], $captured['entity_data']);
     }
-
 }

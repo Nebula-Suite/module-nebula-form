@@ -57,7 +57,7 @@ class EavFieldTypeMapperTest extends TestCase
     {
         $mapper = new EavFieldTypeMapper();
 
-        $source = new class() {
+        $source = new class () {
             public function getAllOptions(): array
             {
                 return [['value' => '1', 'label' => 'Yes']];
@@ -74,7 +74,7 @@ class EavFieldTypeMapperTest extends TestCase
     {
         $mapper = new EavFieldTypeMapper();
 
-        $source = new class() {
+        $source = new class () {
             public function getAllOptions(): array
             {
                 throw new \RuntimeException('boom');
