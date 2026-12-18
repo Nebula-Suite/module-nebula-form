@@ -221,6 +221,16 @@ foreach ($customButtons as $modalCandidate) {
                             class="<?= $escaper->escapeHtmlAttr($customButton['class']) ?>">
                         <?= $escaper->escapeHtml($customButton['label']) ?>
                     </button>
+                    <?php elseif (($customButton['saveBack'] ?? '') !== '') : ?>
+                    <?php if (!$isReadOnly) : ?>
+                    <button type="button"
+                            data-nebula-save-back="<?= $escaper->escapeHtmlAttr($customButton['saveBack']) ?>"
+                            @click="saveWithBack($refs.<?= /* @noEscape */ $formRef ?>, '<?= $escaper->escapeJs($customButton['saveBack']) ?>')"
+                            :disabled="saving"
+                            class="<?= $escaper->escapeHtmlAttr($customButton['class']) ?>">
+                        <?= $escaper->escapeHtml($customButton['label']) ?>
+                    </button>
+                    <?php endif; ?>
                     <?php elseif ($customButton['submitsForm'] && ($customButton['target'] ?? 'window') === 'modal') : ?>
                     <?php // Posts into the preview dialog below; the page stays put.?>
                     <button type="button"

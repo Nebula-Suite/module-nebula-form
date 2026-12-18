@@ -32,6 +32,10 @@ use Magento\Framework\UrlInterface;
  *                       For a preview: core's newsletter preview opens a page,
  *                       so looking at the rendered email and coming back loses
  *                       whatever was being edited.
+ *   - a save-with-back  `{"label": "…", "saveBack": "new"}` — saves the form like Save does, but
+ *     button            posts `back` with that value, so a controller that reads it can send the
+ *                       admin on to a new record or a duplicate. Core's Save & New and Save &
+ *                       Duplicate on the product edit.
  *   - a client-side     `{"label": "…", "emits": "some-event"}` — goes nowhere
  *     button            and posts nothing, it only announces that it was
  *                       pressed. The event bubbles to window, so a panel
@@ -72,7 +76,8 @@ class CustomButtonResolver
      *     danger: bool,
      *     idParam: string,
      *     id: string,
-     *     emits: string
+     *     emits: string,
+     *     saveBack: string
      * }>
      */
     public function resolve(array $definition, ?string $entityId): array
@@ -99,13 +104,14 @@ class CustomButtonResolver
             $buttonIdParam = (string) ($button['idParam'] ?? $idParam);
             $emits = $this->eventName((string) ($button['emits'] ?? ''));
             // A client-side button cannot also submit: there is nowhere to submit to.
-            $submitsForm = $emits === '' && (bool) ($button['submitsForm'] ?? false);
+            $saveBack = $emits === '' ? $this->backValue((string) ($button['saveBack'] ?? '')) : '';
+            $submitsForm = $emits === '' && $saveBack === '' && (bool) ($button['submitsForm'] ?? false);
             $route = (string) ($submitsForm ? ($button['action'] ?? '') : ($button['url'] ?? ''));
 
             // Every other shape needs somewhere to go. A button with neither is a
             // declaration that does nothing, and rendering it would be worse than
             // dropping it: an admin would press it and read the silence as a bug.
-            if ($emits === '' && $route === '') {
+            if ($emits === '' && $saveBack === '' && $route === '') {
                 continue;
             }
 
@@ -117,7 +123,7 @@ class CustomButtonResolver
             $out[] = [
                 'label' => $label,
                 'class' => self::CLASS_MAP[$class] ?? self::CLASS_MAP['ghost'],
-                'url' => $emits === '' ? $this->url->getUrl($route, $params) : '',
+                'url' => $emits === '' && $saveBack === '' ? $this->url->getUrl($route, $params) : '',
                 'method' => strtolower((string) ($button['method'] ?? 'get')) === 'post' ? 'post' : 'get',
                 'submitsForm' => $submitsForm,
                 // Only a submit can land in a modal — a plain link has nothing
@@ -132,6 +138,7 @@ class CustomButtonResolver
                 'idParam' => $buttonIdParam,
                 'id' => (string) ($entityId ?? ''),
                 'emits' => $emits,
+                'saveBack' => $saveBack,
             ];
         }
 
@@ -148,6 +155,15 @@ class CustomButtonResolver
     private function eventName(string $declared): string
     {
         return preg_match('/^[a-z][a-z0-9-]*$/', $declared) === 1 ? $declared : '';
+    }
+
+    /**
+     * A `back` value the controller reads, or '' if the declaration is not one. Written into an
+     * Alpine handler, so it is held to letters like the event name.
+     */
+    private function backValue(string $declared): string
+    {
+        return preg_match('/^[a-z]+$/', $declared) === 1 ? $declared : '';
     }
 
     /**

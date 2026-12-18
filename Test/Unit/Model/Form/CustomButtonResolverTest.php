@@ -258,4 +258,27 @@ class CustomButtonResolverTest extends TestCase
 
         $this->assertSame('', $buttons[0]['emits']);
     }
+
+    public function testSaveBackButtonNeedsNoRouteAndKeepsItsValue(): void
+    {
+        $buttons = $this->resolver()->resolve(
+            $this->definition([['label' => 'Save & New', 'saveBack' => 'new', 'showWhen' => 'always']]),
+            null
+        );
+
+        $this->assertCount(1, $buttons);
+        $this->assertSame('new', $buttons[0]['saveBack']);
+        $this->assertSame('', $buttons[0]['url']);
+        $this->assertFalse($buttons[0]['submitsForm']);
+    }
+
+    public function testSaveBackValueOutsideLettersIsDropped(): void
+    {
+        $buttons = $this->resolver()->resolve(
+            $this->definition([['label' => 'Bad', 'saveBack' => "x'); alert(1);//"]]),
+            '7'
+        );
+
+        $this->assertSame([], $buttons);
+    }
 }
