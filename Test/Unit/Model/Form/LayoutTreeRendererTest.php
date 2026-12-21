@@ -94,11 +94,37 @@ class LayoutTreeRendererTest extends TestCase
         self::assertStringContainsString('id="nebula-tabs-1-tab-1-panel" data-nebula-tab-panel="1" x-show="activeTab === 1"', $html);
     }
 
+    public function testTabSectionAndAttributeGroupCarryTheirIdForADeepLink(): void
+    {
+        $node = ['type' => 'tabs', 'children' => [
+            ['id' => 'general_tab', 'label' => 'General', 'children' => [
+                ['id' => 'pricing', 'type' => 'section', 'label' => 'Pricing', 'fields' => ['price']],
+            ]],
+            ['label' => 'More', 'remainingGroups' => true],
+        ]];
+
+        $html = $this->render('simple', ['price'], $node, ['gift-options' => ['label' => 'Gift Options', 'attributes' => []]]);
+
+        self::assertStringContainsString('id="nebula-tabs-1-tab-0-button" @click="activeTab = 0" data-nebula-section="general_tab"', $html);
+        self::assertStringContainsString('data-nebula-tab-panel="0" data-nebula-section="general_tab"', $html);
+        self::assertStringContainsString('<details class="nebula-panel mb-6" data-nebula-section="pricing"', $html);
+        self::assertStringContainsString('id="nebula-attr-groups-2-tab-0-button" @click="activeAttrTab = 0" data-nebula-section="gift-options"', $html);
+        self::assertStringContainsString('id="nebula-attr-groups-2-tab-0-panel" data-nebula-tab-panel="0" data-nebula-section="gift-options"', $html);
+    }
+
+    public function testATabWithoutAnIdGetsNoSectionAttribute(): void
+    {
+        $node = ['type' => 'tabs', 'children' => [['label' => 'General', 'fields' => ['price']]]];
+
+        self::assertStringNotContainsString('data-nebula-section', $this->render('simple', ['price'], $node));
+    }
+
     /**
      * @param string[] $applicable attribute codes that apply to the product type
      * @param array<string, mixed>|null $node
+     * @param array<string, array<string, mixed>> $remainingGroups attribute groups no tab claimed
      */
-    private function render(string $typeId, array $applicable, ?array $node = null): string
+    private function render(string $typeId, array $applicable, ?array $node = null, array $remainingGroups = []): string
     {
         $form = $this->createStub(EavForm::class);
         $form->method('getFieldValue')->willReturnCallback(
@@ -108,6 +134,7 @@ class LayoutTreeRendererTest extends TestCase
             static fn (string $code): bool => in_array($code, $applicable, true)
         );
         $form->method('translate')->willReturnArgument(0);
+        $form->method('getRemainingAttributeGroups')->willReturn($remainingGroups);
         $form->method('renderSection')->willReturnCallback(
             static fn (array $snippet): string => match ($snippet['renderer']) {
                 'snippet.special_price' => '<special-price/>',
@@ -123,6 +150,7 @@ class LayoutTreeRendererTest extends TestCase
 
         $escaper = $this->createStub(Escaper::class);
         $escaper->method('escapeHtml')->willReturnArgument(0);
+        $escaper->method('escapeHtmlAttr')->willReturnArgument(0);
 
         $note = $this->createStub(FieldNote::class);
         $note->method('schematic')->willReturnCallback(

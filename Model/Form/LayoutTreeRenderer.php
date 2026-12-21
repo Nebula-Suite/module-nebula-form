@@ -209,7 +209,12 @@ class LayoutTreeRenderer
 
         $labelHtml = $this->escaper->escapeHtml($block->translate($label));
 
-        return $this->panel($labelHtml, '<div class="nebula-panel__body">' . $body . '</div>', $open);
+        return $this->panel(
+            $labelHtml,
+            '<div class="nebula-panel__body">' . $body . '</div>',
+            $open,
+            (string) ($node['id'] ?? '')
+        );
     }
 
     /**
@@ -283,12 +288,13 @@ class LayoutTreeRenderer
      * Render a titled collapsible panel as a native <details>/<summary> card.
      * The markup is mirrored in NebulaForm form.phtml (SimpleForm path) — keep them in sync.
      */
-    private function panel(string $labelHtml, string $bodyHtml, bool $open): string
+    private function panel(string $labelHtml, string $bodyHtml, bool $open, string $sectionId = ''): string
     {
         $edit = $this->escaper->escapeHtml((string) __('Edit'));
         $close = $this->escaper->escapeHtml((string) __('Close'));
 
         return '<details class="nebula-panel mb-6"'
+            . $this->sectionAttribute($sectionId)
             . ($open ? ' open' : '') . '>'
             . '<summary class="nebula-panel__summary">'
             . '<span class="nebula-panel__title">' . $labelHtml . '</span>'
@@ -302,6 +308,14 @@ class LayoutTreeRenderer
             . '</summary>'
             . $bodyHtml
             . '</details>';
+    }
+
+    /**
+     * The attribute that makes a tab, attribute group or panel addressable as `#section-<id>`.
+     */
+    private function sectionAttribute(string $id): string
+    {
+        return $id === '' ? '' : ' data-nebula-section="' . $this->escaper->escapeHtmlAttr($id) . '"';
     }
 
     private function renderTabs(EavForm $block, array $node, LayoutInterface $layout): string
@@ -324,6 +338,7 @@ class LayoutTreeRenderer
             $tabLabel = (string) ($tab['label'] ?? ('Tab ' . ($i + 1)));
             $tabId = $tabsId . '-tab-' . $i;
             $nav .= '<button type="button" id="' . $tabId . '-button" @click="activeTab = ' . (int) $i . '"'
+                . $this->sectionAttribute((string) ($tab['id'] ?? ''))
                 . ' :class="activeTab === ' . (int) $i
                 . ' ? \'is-active\' : \'\'"'
                 . ' class="nebula-tab">'
@@ -358,6 +373,7 @@ class LayoutTreeRenderer
             }
 
             $panels .= '<div id="' . $tabId . '-panel" data-nebula-tab-panel="' . (int) $i . '"'
+                . $this->sectionAttribute((string) ($tab['id'] ?? ''))
                 . ' x-show="activeTab === ' . (int) $i . '">' . $panelBody . '</div>';
         }
 
@@ -380,10 +396,15 @@ class LayoutTreeRenderer
                 . '</p>';
         }
 
+        $groupCodes = array_keys($block->getRemainingAttributeGroups());
         $nav = '';
         $panels = '';
+        $groupsId = 'nebula-attr-groups-' . ++$this->tabsCount;
         foreach ($groups as $i => $group) {
-            $nav .= '<button type="button" @click="activeAttrTab = ' . (int) $i . '"'
+            $groupId = $groupsId . '-tab-' . $i;
+            $sectionAttribute = $this->sectionAttribute((string) ($groupCodes[$i] ?? ''));
+            $nav .= '<button type="button" id="' . $groupId . '-button" @click="activeAttrTab = ' . (int) $i . '"'
+                . $sectionAttribute
                 . ' :class="activeAttrTab === ' . (int) $i
                 . ' ? \'is-active\' : \'\'"'
                 . ' class="nebula-tab">'
@@ -394,7 +415,9 @@ class LayoutTreeRenderer
             foreach ($group['attributes'] as $attribute) {
                 $fields .= $this->fieldRenderer->render($block, (string) $attribute->getAttributeCode(), $layout);
             }
-            $panels .= '<div x-show="activeAttrTab === ' . (int) $i . '">'
+            $panels .= '<div id="' . $groupId . '-panel" data-nebula-tab-panel="' . (int) $i . '"'
+                . $sectionAttribute
+                . ' x-show="activeAttrTab === ' . (int) $i . '">'
                 . '<div class="nebula-panel">'
                 . '<div class="nebula-panel__body nebula-form-fields">' . $fields . '</div></div></div>';
         }
