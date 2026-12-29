@@ -75,8 +75,11 @@ include $block->getTemplateFile('Nebula_Form::form-shell.phtml');
         <?php if (!empty($remainingGroups) && !$block->layoutConsumesRemainingGroups()) : ?>
         <div x-data="{ activeAttrTab: 0 }" class="mb-6">
             <nav class="nebula-tabs" aria-label="Additional Attribute Groups">
+                <?php $groupCodes = array_keys($remainingGroups); ?>
                 <?php foreach (array_values($remainingGroups) as $i => $group) : ?>
-                    <button type="button" @click="activeAttrTab = <?= (int) $i ?>"
+                    <button type="button" id="nebula-attr-groups-global-tab-<?= (int) $i ?>-button"
+                            data-nebula-section="<?= $escaper->escapeHtmlAttr((string) $groupCodes[$i]) ?>"
+                            @click="activeAttrTab = <?= (int) $i ?>"
                             :class="activeAttrTab === <?= (int) $i ?> ? 'is-active' : ''"
                             class="nebula-tab">
                         <?= $escaper->escapeHtml($block->translate((string) $group['label'])) ?>
@@ -85,7 +88,9 @@ include $block->getTemplateFile('Nebula_Form::form-shell.phtml');
             </nav>
             <div class="mt-4">
                 <?php foreach (array_values($remainingGroups) as $i => $group) : ?>
-                <div x-show="activeAttrTab === <?= (int) $i ?>">
+                <div id="nebula-attr-groups-global-tab-<?= (int) $i ?>-panel" data-nebula-tab-panel="<?= (int) $i ?>"
+                     data-nebula-section="<?= $escaper->escapeHtmlAttr((string) $groupCodes[$i]) ?>"
+                     x-show="activeAttrTab === <?= (int) $i ?>">
                     <div class="nebula-panel">
                         <div class="nebula-panel__body nebula-form-fields">
                             <?php foreach ($group['attributes'] as $attribute) : ?>

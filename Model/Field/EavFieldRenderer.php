@@ -273,6 +273,10 @@ class EavFieldRenderer
         );
         $scopeLabel = $this->eavScope->label($block->getEntityTypeCode(), $attribute);
 
+        if ($attribute->getFrontendInput() === 'price') {
+            $fieldValue = PriceValue::format($fieldValue);
+        }
+
         if ($fieldType === 'hidden') {
             // The only "hidden" allowed: it's an explicit opt-in by attribute
             // config — still routed through the model layer via the hidden field.
