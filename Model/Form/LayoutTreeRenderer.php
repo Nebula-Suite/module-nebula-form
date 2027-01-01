@@ -287,8 +287,14 @@ class LayoutTreeRenderer
     /**
      * Render a titled collapsible panel as a native <details>/<summary> card.
      * The markup is mirrored in NebulaForm form.phtml (SimpleForm path) — keep them in sync.
+     *
+     * @param string $labelHtml Escaped title.
+     * @param string $bodyHtml
+     * @param bool $open
+     * @param string $sectionId
+     * @return string
      */
-    private function panel(string $labelHtml, string $bodyHtml, bool $open, string $sectionId = ''): string
+    public function panel(string $labelHtml, string $bodyHtml, bool $open, string $sectionId = ''): string
     {
         $edit = $this->escaper->escapeHtml((string) __('Edit'));
         $close = $this->escaper->escapeHtml((string) __('Close'));
