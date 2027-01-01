@@ -66,7 +66,7 @@ class EavFieldRendererTest extends TestCase
     /**
      * @param array<string, mixed> $overrides
      */
-    private function form(string $fieldType = 'text', bool $customRenderer = false, array $overrides = [], bool $isNew = false): EavForm
+    private function form(string $fieldType = 'text', bool $customRenderer = false, array $overrides = [], bool $isNew = false, bool $refilled = false): EavForm
     {
         $attribute = $this->createStub(Attribute::class);
         $attribute->method('getAttributeCode')->willReturn('name');
@@ -82,6 +82,7 @@ class EavFieldRendererTest extends TestCase
         $form->method('getDefinition')->willReturn(['settings' => ['fieldPrefix' => 'product']]);
         $form->method('getFieldValue')->willReturn($isNew ? '' : 'Joust Duffle Bag');
         $form->method('isNewEntity')->willReturn($isNew);
+        $form->method('startsWithDefault')->willReturn($isNew && !$refilled);
         $form->method('getEntityTypeCode')->willReturn('catalog_product');
         $form->method('getEntity')->willReturn($this->createStub(Product::class));
 
@@ -94,6 +95,15 @@ class EavFieldRendererTest extends TestCase
             $renderer->render($form, 'name', $this->createStub(LayoutInterface::class)),
             ENT_QUOTES
         );
+    }
+
+    public function testAnEmptiedFieldOfARefusedNewRecordStaysEmpty(): void
+    {
+        $blank = $this->render($this->renderer(null), $this->form('text', false, ['default' => '7'], true));
+        $refilled = $this->render($this->renderer(null), $this->form('text', false, ['default' => '7'], true, true));
+
+        self::assertStringContainsString('"value":"7"', $blank);
+        self::assertStringContainsString('"value":""', $refilled);
     }
 
     public function testADisabledImageFieldIsRenderedDisabled(): void
@@ -186,6 +196,7 @@ class EavFieldRendererTest extends TestCase
         $form->method('getDefinition')->willReturn(['settings' => ['fieldPrefix' => '']]);
         $form->method('getFieldValue')->willReturn($stored);
         $form->method('isNewEntity')->willReturn(false);
+        $form->method('startsWithDefault')->willReturn(false);
         $form->method('getEntityTypeCode')->willReturn('catalog_category');
         $form->method('getEntity')->willReturn($this->createStub(Category::class));
 
@@ -305,6 +316,7 @@ class EavFieldRendererTest extends TestCase
         $form->method('getDefinition')->willReturn(['settings' => ['fieldPrefix' => 'product', 'saveUrl' => $followSource ? 'catalog/product/save' : 'customer/index/save']]);
         $form->method('getFieldValue')->willReturn($value);
         $form->method('isNewEntity')->willReturn($isNew);
+        $form->method('startsWithDefault')->willReturn($isNew);
         $form->method('getEntityTypeCode')->willReturn('catalog_product');
         $form->method('getEntity')->willReturn($this->createStub(Product::class));
 
@@ -457,6 +469,12 @@ class EavFieldRendererTest extends TestCase
         self::assertStringContainsString('"mask":"{{name}}"', $this->render($renderer, $this->form('text', false, $overrides, true)));
         self::assertStringNotContainsString('"mask"', $this->render($renderer, $this->form('text', false, $overrides, false)));
         self::assertStringNotContainsString('maskRefillsWhenCleared', $this->render($renderer, $this->form('text', false, $overrides, true)));
+
+        self::assertStringNotContainsString(
+            '"mask"',
+            $this->render($renderer, $this->form('text', false, $overrides, true, true)),
+            'emptied before a refused save'
+        );
 
         $refilling = $overrides + ['maskRefillsWhenCleared' => true];
         self::assertStringContainsString('"maskRefillsWhenCleared":true', $this->render($renderer, $this->form('text', false, $refilling, true)));

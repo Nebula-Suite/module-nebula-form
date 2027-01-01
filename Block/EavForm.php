@@ -32,6 +32,9 @@ use Nebula\Form\Model\Form\SectionRenderer;
  */
 class EavForm extends Template
 {
+    /** Set on an unsaved entity that carries the input of a refused save. */
+    public const REFILLED = '_refused_input';
+
     /** @var array<string, mixed>|null */
     private ?array $definition = null;
 
@@ -531,6 +534,20 @@ class EavForm extends Template
     public function isNewEntity(): bool
     {
         return $this->getEntityId() === null;
+    }
+
+    /**
+     * Whether a field without a value may start with its default: a new record, unless its input came back from
+     * a refused save. There an empty value is one the admin emptied.
+     *
+     * @param string $attrCode
+     * @return bool
+     */
+    public function startsWithDefault(string $attrCode): bool
+    {
+        $entity = $this->getEntity();
+
+        return $this->isNewEntity() && !($entity?->getData(self::REFILLED) && $entity->hasData($attrCode));
     }
 
     public function renderSection(array $section): string
