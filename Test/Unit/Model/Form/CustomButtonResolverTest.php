@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Form\Test\Unit\Model\Form;
 
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\UrlInterface;
 use PHPUnit\Framework\TestCase;
@@ -11,7 +12,10 @@ use Nebula\Form\Model\Form\CustomButtonResolver;
 
 class CustomButtonResolverTest extends TestCase
 {
-    private function resolver(bool $allowed = true): CustomButtonResolver
+    /**
+     * @param list<string> $enabledConfig
+     */
+    private function resolver(bool $allowed = true, array $enabledConfig = []): CustomButtonResolver
     {
         $url = $this->createStub(UrlInterface::class);
         $url->method('getUrl')->willReturnCallback(
@@ -22,7 +26,12 @@ class CustomButtonResolverTest extends TestCase
         $authorization = $this->createStub(AuthorizationInterface::class);
         $authorization->method('isAllowed')->willReturn($allowed);
 
-        return new CustomButtonResolver($url, $authorization);
+        $scopeConfig = $this->createStub(ScopeConfigInterface::class);
+        $scopeConfig->method('isSetFlag')->willReturnCallback(
+            static fn (string $path): bool => in_array($path, $enabledConfig, true)
+        );
+
+        return new CustomButtonResolver($url, $authorization, $scopeConfig);
     }
 
     /**
@@ -35,6 +44,20 @@ class CustomButtonResolverTest extends TestCase
             'settings' => ['buttons' => $buttons],
             'dataSource' => ['config' => ['identifierParam' => $identifierParam]],
         ];
+    }
+
+    public function testConfigFlagSwapsBetweenTwoButtons(): void
+    {
+        $definition = $this->definition([
+            ['label' => 'Off', 'url' => 'a/b/c', 'unlessConfig' => 'a/b/flag'],
+            ['label' => 'On', 'url' => 'a/b/d', 'ifConfig' => 'a/b/flag'],
+        ]);
+
+        $this->assertSame(['Off'], array_column($this->resolver()->resolve($definition, '7'), 'label'));
+        $this->assertSame(
+            ['On'],
+            array_column($this->resolver(enabledConfig: ['a/b/flag'])->resolve($definition, '7'), 'label')
+        );
     }
 
     public function testNoButtonsDeclaredResolvesToNothing(): void

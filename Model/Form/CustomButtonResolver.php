@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Form\Model\Form;
 
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\UrlInterface;
 
@@ -57,7 +58,8 @@ class CustomButtonResolver
 
     public function __construct(
         private readonly UrlInterface $url,
-        private readonly AuthorizationInterface $authorization
+        private readonly AuthorizationInterface $authorization,
+        private readonly ScopeConfigInterface $scopeConfig
     ) {
     }
 
@@ -169,7 +171,8 @@ class CustomButtonResolver
     /**
      * `showWhen`: existing (default for anything acting on a record), new, or
      * always. Plus an optional `acl` resource, so a button can be hidden from
-     * roles that could not use it anyway.
+     * roles that could not use it anyway, and `ifConfig` / `unlessConfig` config
+     * paths for a button that depends on a store setting.
      *
      * @param array<string, mixed> $button
      */
@@ -177,6 +180,16 @@ class CustomButtonResolver
     {
         $acl = (string) ($button['acl'] ?? '');
         if ($acl !== '' && !$this->authorization->isAllowed($acl)) {
+            return false;
+        }
+
+        $ifConfig = (string) ($button['ifConfig'] ?? '');
+        if ($ifConfig !== '' && !$this->scopeConfig->isSetFlag($ifConfig)) {
+            return false;
+        }
+
+        $unlessConfig = (string) ($button['unlessConfig'] ?? '');
+        if ($unlessConfig !== '' && $this->scopeConfig->isSetFlag($unlessConfig)) {
             return false;
         }
 

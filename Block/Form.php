@@ -500,6 +500,17 @@ class Form extends Template
     }
 
     /**
+     * The default-scope config value a field's `resetToConfig` button puts back.
+     *
+     * @param string $path
+     * @return string
+     */
+    public function getConfigDefault(string $path): string
+    {
+        return (string) $this->_scopeConfig->getValue($path);
+    }
+
+    /**
      * Admin route the form POSTs to on save.
      *
      * @return string

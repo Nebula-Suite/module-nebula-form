@@ -9,6 +9,7 @@ use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\TestFramework\Unit\Helper\ObjectManager as UnitObjectManagerHelper;
 use Magento\Framework\UrlInterface;
 use Magento\Framework\View\Element\Template\Context;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use PHPUnit\Framework\TestCase;
 use Nebula\Component\Api\V1\DefinitionResolverInterface;
 use Nebula\Form\Block\EavForm;
@@ -95,7 +96,11 @@ class EavFormCustomButtonsTest extends TestCase
         return (new UnitObjectManagerHelper($this))->getObject(EavForm::class, [
             'context' => $context,
             'definitionResolver' => $definitionResolver,
-            'customButtonResolver' => new CustomButtonResolver($url, $authorization),
+            'customButtonResolver' => new CustomButtonResolver(
+                $url,
+                $authorization,
+                $this->createStub(ScopeConfigInterface::class)
+            ),
             'data' => ['form_id' => 'customer_edit'],
         ]);
     }
