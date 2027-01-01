@@ -203,6 +203,7 @@ foreach ($customButtons as $modalCandidate) {
                 </a>
                 <div class="nebula-form-actions-divider hidden sm:block"></div>
                 <?php foreach ($customButtons as $customButton) : ?>
+                    <?php $customButton['label'] = (string) __($customButton['label'] ?? ''); ?>
                     <?php if (($customButton['emits'] ?? '') !== '') : ?>
                     <?php
                 /*
