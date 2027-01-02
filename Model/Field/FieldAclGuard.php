@@ -31,9 +31,6 @@ class FieldAclGuard
     /** @var array<string, string>|null attribute code => acl resource, flattened once */
     private ?array $flattened = null;
 
-    /** @var array<string, bool> memoised authorization answers */
-    private array $allowed = [];
-
     /**
      * @param array<string, array<int, string>> $protectedAttributes acl resource => attribute codes
      */
@@ -51,15 +48,7 @@ class FieldAclGuard
     {
         $resource = $this->resourceFor($attributeCode);
 
-        if ($resource === null) {
-            return true;
-        }
-
-        if (!isset($this->allowed[$resource])) {
-            $this->allowed[$resource] = $this->authorization->isAllowed($resource);
-        }
-
-        return $this->allowed[$resource];
+        return $resource === null || $this->authorization->isAllowed($resource);
     }
 
     /**
